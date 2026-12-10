@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ĐỀ ÔN LÊ THỊ HỒNG GẤM – Toán 10 (KNTT)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .katex { font-size: 1.05em; }
+    .katex-display {
+      margin: 0.6rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER TỐI GIẢN -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-indigo-700 uppercase">
+          ĐỀ ÔN LÊ THỊ HỒNG GẤM
+        </h1>
+        <p id="header-subtitle" class="text-xs text-slate-500 font-medium">Toán 10 (KNTT) • Đề ôn cuối kì I – Đề số 05</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Chuyển Đề 05 / Đề 06 -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button id="exam-tab-5" onclick="switchExam(5)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow-sm">
+            Đề 05
+          </button>
+          <button id="exam-tab-6" onclick="switchExam(6)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+            Đề 06
+          </button>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-indigo-700">
+          Điểm: <span id="header-total-score">0,00</span> / 10
+        </div>
+        <button onclick="toggleScoreModal(true)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+          Chấm điểm
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH: HIỆN TỪNG CÂU -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
+
+    <!-- Thanh chọn nhanh câu hỏi (22 câu) -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-slate-500 mb-2.5 px-1">
+        <span class="font-semibold text-slate-700">Danh sách câu hỏi (22 câu: 12 TN – 4 Đ/S – 6 TLN)</span>
+        <button onclick="resetAll()" class="text-rose-600 hover:underline font-medium">Làm lại từ đầu</button>
+      </div>
+      <div id="question-nav" class="grid grid-cols-6 sm:grid-cols-11 gap-1.5">
+        <!-- Render bằng JS -->
+      </div>
+    </div>
+
+    <!-- Khung hiển thị câu hỏi hiện tại -->
+    <section id="question-card" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <!-- Render bằng JS -->
+    </section>
+
+    <!-- Thanh điều hướng Trước / Sau -->
+    <div class="flex items-center justify-between gap-3 pt-1">
+      <button onclick="goQuestion(currentIndex - 1)" id="btn-prev"
+        class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+        ← Câu trước
+      </button>
+
+      <span id="nav-counter" class="text-sm font-semibold text-slate-500">Câu 1 / 22</span>
+
+      <button onclick="goQuestion(currentIndex + 1)" id="btn-next"
+        class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+        Câu tiếp →
+      </button>
+    </div>
+
+  </main>
+
+  <!-- MODAL BẢNG CHẤM ĐIỂM CHUẨN THÔNG TƯ (CẤU TRÚC 3 - 4 - 3) -->
+  <div id="score-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h2 id="modal-exam-title" class="text-lg font-extrabold text-slate-900">Bảng Chấm Điểm – Đề số 05 (Chuẩn Thông Tư)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Thang điểm 10 chuẩn cấu trúc đánh giá môn Toán THPT (GDPT 2018)</p>
+        </div>
+        <button onclick="toggleScoreModal(false)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+
+      <!-- Tổng điểm & Xếp loại -->
+      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold text-indigo-700 uppercase">Tổng điểm toàn bài</div>
+          <div class="text-3xl font-extrabold text-indigo-700 mt-0.5"><span id="modal-total-score">0,00</span> <span class="text-base font-semibold text-indigo-500">/ 10,00</span></div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-500">Xếp loại (TT 22)</div>
+          <div id="modal-rank" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Chưa đạt</div>
+        </div>
+      </div>
+
+      <!-- Chi tiết 3 phần -->
+      <div class="space-y-2.5 text-sm">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">Phần I. Nhiều lựa chọn (12 câu)</div>
+            <div class="text-xs text-slate-500">0,25 đ / câu đúng • Đúng <span id="stat-p1-count" class="font-semibold text-slate-700">0/12</span></div>
+          </div>
+          <div class="font-bold text-indigo-700"><span id="stat-p1-score">0,00</span> / 3,00 đ</div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">Phần II. Đúng / Sai (4 câu)</div>
+            <div class="text-xs text-slate-500">1 ý: 0,1đ • 2 ý: 0,25đ • 3 ý: 0,5đ • 4 ý: 1,0đ</div>
+          </div>
+          <div class="font-bold text-indigo-700"><span id="stat-p2-score">0,00</span> / 4,00 đ</div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">Phần III. Trả lời ngắn (6 câu)</div>
+            <div class="text-xs text-slate-500">0,50 đ / câu đúng • Đúng <span id="stat-p3-count" class="font-semibold text-slate-700">0/6</span></div>
+          </div>
+          <div class="font-bold text-indigo-700"><span id="stat-p3-score">0,00</span> / 3,00 đ</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="resetAll(); toggleScoreModal(false);" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+          Xóa bài làm
+        </button>
+        <button onclick="toggleScoreModal(false)" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ĐỀ SỐ 05 - THCS & THPT LÊ THỊ HỒNG GẤM (22 CÂU) ====================
+    const QUESTIONS_LTHG5 = [
+      // PHẦN I (12 câu)
+      {
+        id: 1, code: 'I.1', part: 'part1', partLabel: 'Phần I • Câu 1 (0,25 đ)',
+        question: 'Cho hai tập hợp $E = \\{0; 5; 7; 9; 10\\}$ và $F = \\{1; 9; 10; 12\\}$. Tập hợp $E \\cap F$ là:',
+        options: ['$\\{9; 10\\}$.', '$\\{0; 5; 7\\}$.', '$\\{0; 1; 5; 7; 9; 10; 12\\}$.', '$\\{1; 12\\}$.'],
+        correctIndex: 0,
+        formulaTitle: 'Chương I – Phép giao hai tập hợp',
+        formula: '$E \\cap F = \\{x \\mid x \\in E \\text{ và } x \\in F\\}$',
+        solution: '<p>Các phần tử thuộc cả $E$ và $F$ là $9$ và $10$. Vậy $E \\cap F = \\{9; 10\\}$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 2, code: 'I.2', part: 'part1', partLabel: 'Phần I • Câu 2 (0,25 đ)',
+        question: 'Điểm nào sau đây thuộc miền nghiệm của bất phương trình $2x + 2y - 2 \\le 0$?',
+        options: ['$M(1; 2)$.', '$N(2; 1)$.', '$P(3; 1)$.', '$Q(0; -1)$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương II – Nghiệm của BPT bậc nhất hai ẩn',
+        formula: 'Thay tọa độ $(x_0; y_0)$ vào BPT, nếu được mệnh đề đúng thì điểm đó thuộc miền nghiệm.',
+        solution: '<p>Thay $Q(0; -1)$ vào vế trái: $2(0) + 2(-1) - 2 = -4 \\le 0$ (Đúng). Các điểm $M, N, P$ lần lượt cho $4; 4; 6$ đều lớn hơn $0$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 3, code: 'I.3', part: 'part1', partLabel: 'Phần I • Câu 3 (0,25 đ)',
+        question: 'Cho tam giác $MNP$ có $MN = 7$, $MP = 3$ và $NP = 9$. Giá trị của $\\cos M$ bằng:',
+        options: ['$\\frac{23}{42}$.', '$\\frac{121}{126}$.', '$-\\frac{23}{42}$.', '$\\frac{41}{54}$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương III – Hệ quả định lí Côsin',
+        formula: '$\\cos M = \\frac{MN^2 + MP^2 - NP^2}{2 \\cdot MN \\cdot MP}$',
+        solution: '<p>$$\\cos M = \\frac{7^2 + 3^2 - 9^2}{2 \\cdot 7 \\cdot 3} = \\frac{49 + 9 - 81}{42} = -\\frac{23}{42}$$ <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 4, code: 'I.4', part: 'part1', partLabel: 'Phần I • Câu 4 (0,25 đ)',
+        question: 'Cho tứ giác $ABCD$. Thu gọn vectơ $\\vec{u} = \\overrightarrow{DC} - \\overrightarrow{BC} + \\overrightarrow{BA}$ ta được:',
+        options: ['$\\vec{u} = \\overrightarrow{AD}$.', '$\\vec{u} = \\overrightarrow{AC}$.', '$\\vec{u} = \\overrightarrow{BD}$.', '$\\vec{u} = \\overrightarrow{DA}$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương IV – Quy tắc ba điểm & Vectơ đối',
+        formula: '$-\\overrightarrow{BC} = \\overrightarrow{CB}$ ; $\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}$',
+        solution: '<p>$\\vec{u} = \\overrightarrow{DC} + \\overrightarrow{CB} + \\overrightarrow{BA} = \\overrightarrow{DB} + \\overrightarrow{BA} = \\overrightarrow{DA}$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 5, code: 'I.5', part: 'part1', partLabel: 'Phần I • Câu 5 (0,25 đ)',
+        question: 'Cho tam giác $MNP$ có trọng tâm $G$. Khẳng định nào sau đây là <strong>đúng</strong>?',
+        options: [
+          '$\\overrightarrow{GN} + \\overrightarrow{GP} = \\overrightarrow{MG}$.',
+          '$\\overrightarrow{GN} + \\overrightarrow{GP} = \\overrightarrow{GM}$.',
+          '$\\overrightarrow{NG} + \\overrightarrow{PG} = \\overrightarrow{MG}$.',
+          '$\\overrightarrow{GM} + \\overrightarrow{GN} + \\overrightarrow{GP} = 3\\overrightarrow{GN}$.'
+        ],
+        correctIndex: 0,
+        formulaTitle: 'Chương IV – Hệ thức trọng tâm tam giác',
+        formula: '$G$ là trọng tâm $\\triangle MNP \\Leftrightarrow \\overrightarrow{GM} + \\overrightarrow{GN} + \\overrightarrow{GP} = \\vec{0}$',
+        solution: '<p>Từ $\\overrightarrow{GM} + \\overrightarrow{GN} + \\overrightarrow{GP} = \\vec{0} \\Leftrightarrow \\overrightarrow{GN} + \\overrightarrow{GP} = -\\overrightarrow{GM} = \\overrightarrow{MG}$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 6, code: 'I.6', part: 'part1', partLabel: 'Phần I • Câu 6 (0,25 đ)',
+        question: 'Cho tam giác $MNP$ vuông cân tại $M$ có $MN = 7a$. Độ dài của vectơ $\\overrightarrow{MN} - \\overrightarrow{MP}$ bằng:',
+        options: ['$7a\\sqrt{3}$.', '$\\frac{7a\\sqrt{2}}{2}$.', '$7a$.', '$7a\\sqrt{2}$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương IV – Quy tắc hiệu hai vectơ',
+        formula: '$\\overrightarrow{MN} - \\overrightarrow{MP} = \\overrightarrow{PN}$',
+        solution: '<p>Ta có $|\\overrightarrow{MN} - \\overrightarrow{MP}| = |\\overrightarrow{PN}| = PN = \\sqrt{MN^2 + MP^2} = \\sqrt{(7a)^2 + (7a)^2} = 7a\\sqrt{2}$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 7, code: 'I.7', part: 'part1', partLabel: 'Phần I • Câu 7 (0,25 đ)',
+        question: 'Trong mặt phẳng toạ độ $Oxy$, cho hai điểm $E(-4; 0)$ và $F(2; 4)$. Toạ độ trung điểm $H$ của đoạn thẳng $EF$ là:',
+        options: ['$H(-2; 4)$.', '$H(-1; 2)$.', '$H(3; 2)$.', '$H(2; -1)$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương IV – Tọa độ trung điểm',
+        formula: '$H\\left(\\frac{x_E + x_F}{2}; \\frac{y_E + y_F}{2}\\right)$',
+        solution: '<p>$x_H = \\frac{-4 + 2}{2} = -1$ ; $y_H = \\frac{0 + 4}{2} = 2 \\Rightarrow H(-1; 2)$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 8, code: 'I.8', part: 'part1', partLabel: 'Phần I • Câu 8 (0,25 đ)',
+        question: 'Trong mặt phẳng toạ độ $Oxy$, cho hai vectơ $\\vec{a} = (2; 3)$ và $\\vec{b} = (-2; 1)$. Toạ độ của vectơ $\\vec{u} = 2\\vec{a} - 3\\vec{b}$ là:',
+        options: ['$(-2; 9)$.', '$(10; 3)$.', '$(10; -3)$.', '$(-10; 3)$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương IV – Phép toán tọa độ vectơ',
+        formula: '$k\\vec{a} = (kx; ky)$ ; $\\vec{u} - \\vec{v} = (x - x\'; y - y\')$',
+        solution: '<p>• $2\\vec{a} = (4; 6)$, $3\\vec{b} = (-6; 3)$.</p><p>• $\\vec{u} = 2\\vec{a} - 3\\vec{b} = (4 - (-6); 6 - 3) = (10; 3)$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 9, code: 'I.9', part: 'part1', partLabel: 'Phần I • Câu 9 (0,25 đ)',
+        question: 'Trong mặt phẳng toạ độ $Oxy$, cho hai vectơ $\\vec{a} = (-3; 2)$ và $\\vec{b} = (5; 3)$. Tích vô hướng $\\vec{a} \\cdot \\vec{b}$ bằng:',
+        options: ['$-21$.', '$1$.', '$-9$.', '$9$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương IV – Biểu thức tọa độ tích vô hướng',
+        formula: '$\\vec{a} \\cdot \\vec{b} = xx\' + yy\'$',
+        solution: '<p>$\\vec{a} \\cdot \\vec{b} = (-3) \\cdot 5 + 2 \\cdot 3 = -15 + 6 = -9$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 10, code: 'I.10', part: 'part1', partLabel: 'Phần I • Câu 10 (0,25 đ)',
+        question: 'Cho tam giác $MNP$ có $NP = 14$, $\\widehat{M} = 45^\\circ$ và $\\widehat{N} = 60^\\circ$. Độ dài cạnh $MP$ bằng:',
+        options: ['$\\frac{14\\sqrt{6}}{3}$.', '$14\\sqrt{6}$.', '$7\\sqrt{6}$.', '$\\frac{7\\sqrt{6}}{2}$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương III – Định lí Sin',
+        formula: '$\\frac{MP}{\\sin N} = \\frac{NP}{\\sin M}$',
+        solution: '<p>$$MP = \\frac{NP \\cdot \\sin N}{\\sin M} = \\frac{14 \\cdot \\sin 60^\\circ}{\\sin 45^\\circ} = \\frac{14 \\cdot \\frac{\\sqrt{3}}{2}}{\\frac{\\sqrt{2}}{2}} = 7\\sqrt{6}$$ <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 11, code: 'I.11', part: 'part1', partLabel: 'Phần I • Câu 11 (0,25 đ)',
+        question: `Cho hai vectơ $\\vec{a}, \\vec{b}$ trong hình sau:
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 264 100" class="w-72 h-28 bg-white border border-slate-200 rounded-xl p-1">
+              <!-- Lưới 12x4 ô vuông (mỗi ô 20x20, gốc ở (12, 10)) -->
+              <g stroke="#cbd5e1" stroke-width="1">
+                <!-- Đường ngang (5 đường) -->
+                <line x1="12" y1="10" x2="252" y2="10"/>
+                <line x1="12" y1="30" x2="252" y2="30"/>
+                <line x1="12" y1="50" x2="252" y2="50"/>
+                <line x1="12" y1="70" x2="252" y2="70"/>
+                <line x1="12" y1="90" x2="252" y2="90"/>
+                <!-- Đường dọc (13 đường) -->
+                <line x1="12" y1="10" x2="12" y2="90"/>
+                <line x1="32" y1="10" x2="32" y2="90"/>
+                <line x1="52" y1="10" x2="52" y2="90"/>
+                <line x1="72" y1="10" x2="72" y2="90"/>
+                <line x1="92" y1="10" x2="92" y2="90"/>
+                <line x1="112" y1="10" x2="112" y2="90"/>
+                <line x1="132" y1="10" x2="132" y2="90"/>
+                <line x1="152" y1="10" x2="152" y2="90"/>
+                <line x1="172" y1="10" x2="172" y2="90"/>
+                <line x1="192" y1="10" x2="192" y2="90"/>
+                <line x1="212" y1="10" x2="212" y2="90"/>
+                <line x1="232" y1="10" x2="232" y2="90"/>
+                <line x1="252" y1="10" x2="252" y2="90"/>
+              </g>
+              <defs>
+                <marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+                </marker>
+              </defs>
+              <!-- Vectơ b: từ (1,3)=(32,70) đến (4,2)=(92,50) => (+3; +1) -->
+              <circle cx="32" cy="70" r="2.2" fill="#0f172a"/>
+              <line x1="32" y1="70" x2="92" y2="50" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr5)"/>
+              <!-- Vectơ a: từ (5,3)=(112,70) đến (11,1)=(232,30) => (+6; +2) -->
+              <circle cx="112" cy="70" r="2.2" fill="#0f172a"/>
+              <line x1="112" y1="70" x2="232" y2="30" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr5)"/>
+              <!-- Nhãn vectơ b và a -->
+              <text x="53" y="55" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">b</text>
+              <line x1="53" y1="44" x2="60" y2="44" stroke="#0f172a" stroke-width="1"/>
+              <text x="163" y="45" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">a</text>
+              <line x1="163" y1="35" x2="170" y2="35" stroke="#0f172a" stroke-width="1"/>
+            </svg>
+          </div>
+          Đẳng thức nào sau đây <strong>đúng</strong>?`,
+        options: ['$\\vec{a} = 2\\vec{b}$.', '$\\vec{a} = -2\\vec{b}$.', '$\\vec{a} = \\frac{1}{2}\\vec{b}$.', '$\\vec{a} = -\\frac{1}{2}\\vec{b}$.'],
+        correctIndex: 0,
+        formulaTitle: 'Chương IV – Tích của một số với một vectơ',
+        formula: '$\\vec{a} = k\\vec{b}$ với $k > 0$ khi cùng hướng và $k = \\frac{|\\vec{a}|}{|\\vec{b}|}$.',
+        solution: '<p>Dựa trên lưới ô vuông: $\\vec{b} = (3; 1)$ và $\\vec{a} = (6; 2) = 2(3; 1)$. Hai vectơ cùng hướng và $|\\vec{a}| = 2|\\vec{b}| \\Rightarrow \\vec{a} = 2\\vec{b}$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 12, code: 'I.12', part: 'part1', partLabel: 'Phần I • Câu 12 (0,25 đ)',
+        question: 'Cho tam giác $MNP$ có $MN = 3$, $MP = 4$ và $\\widehat{M} = 60^\\circ$. Tích vô hướng $\\overrightarrow{MN} \\cdot \\overrightarrow{MP}$ bằng:',
+        options: ['$-6$.', '$6$.', '$6\\sqrt{3}$.', '$12$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương IV – Định nghĩa tích vô hướng',
+        formula: '$\\overrightarrow{MN} \\cdot \\overrightarrow{MP} = MN \\cdot MP \\cdot \\cos(\\overrightarrow{MN}, \\overrightarrow{MP})$',
+        solution: '<p>$\\overrightarrow{MN} \\cdot \\overrightarrow{MP} = 3 \\cdot 4 \\cdot \\cos 60^\\circ = 12 \\cdot \\frac{1}{2} = 6$. <strong>→ Chọn B.</strong></p>'
+      },
+
+      // PHẦN II (4 câu)
+      {
+        id: 13, code: 'II.1', part: 'part2', partLabel: 'Phần II • Câu 1 (tối đa 1,0 đ)',
+        question: 'Cho hai tập hợp $E = (-3; 3)$ và $F = [-2; 4]$. Xét tính Đúng – Sai trong các khẳng định sau:',
+        statements: [
+          { label: 'a)', text: '$E \\cap F = (-2; 3)$.', answer: false },
+          { label: 'b)', text: '$E \\cup F = (-3; 4)$.', answer: false },
+          { label: 'c)', text: '$E \\setminus F = (-3; -2]$.', answer: false },
+          { label: 'd)', text: '$F \\setminus E = [3; 4]$.', answer: true }
+        ],
+        formulaTitle: 'Chương I – Các phép toán trên tập con của $\\mathbb{R}$',
+        formula: '$E \\cap F = \\{x \\mid x \\in E \\text{ và } x \\in F\\}$ ; $E \\cup F = \\{x \\mid x \\in E \\text{ hoặc } x \\in F\\}$ ; $E \\setminus F = \\{x \\mid x \\in E \\text{ và } x \\notin F\\}$',
+        solution: `
+          <p><strong>a) Sai:</strong> Vì $-2 \\in E$ và $-2 \\in F$ nên $E \\cap F = [-2; 3)$.</p>
+          <p><strong>b) Sai:</strong> Vì $4 \\in F$ nên $E \\cup F = (-3; 4]$.</p>
+          <p><strong>c) Sai:</strong> Vì $-2 \\in F$ nên phải bỏ phần tử $-2$, suy ra $E \\setminus F = (-3; -2)$.</p>
+          <p><strong>d) Đúng:</strong> Vì $3 \\in F$ và $3 \\notin E$ nên $F \\setminus E = [3; 4]$.</p>
+        `
+      },
+      {
+        id: 14, code: 'II.2', part: 'part2', partLabel: 'Phần II • Câu 2 (tối đa 1,0 đ)',
+        question: 'Cho hình chữ nhật $ABCD$ có $AB = 16a$ và $AD = 30a$. Gọi $M$ là trung điểm của cạnh $CD$. Xét tính Đúng – Sai trong các khẳng định sau:',
+        statements: [
+          { label: 'a)', text: '$|\\overrightarrow{AC}| = 46a$.', answer: false },
+          { label: 'b)', text: '$|\\overrightarrow{AB} + \\overrightarrow{AD}| = 34a$.', answer: true },
+          { label: 'c)', text: '$\\overrightarrow{AM} = \\frac{1}{2}(\\overrightarrow{AB} + \\overrightarrow{AD})$.', answer: false },
+          { label: 'd)', text: '$\\overrightarrow{AM} - \\overrightarrow{AD} = \\overrightarrow{BM} - \\overrightarrow{BC}$.', answer: false }
+        ],
+        formulaTitle: 'Chương IV – Quy tắc hình bình hành, quy tắc hiệu & trung điểm',
+        formula: '$\\overrightarrow{AB} + \\overrightarrow{AD} = \\overrightarrow{AC}$ ; $\\overrightarrow{OB} - \\overrightarrow{OA} = \\overrightarrow{AB}$',
+        solution: `
+          <p>Trong hình chữ nhật $ABCD$, đường chéo $AC = \\sqrt{(16a)^2 + (30a)^2} = \\sqrt{1156a^2} = 34a$.</p>
+          <p><strong>a) Sai:</strong> $|\\overrightarrow{AC}| = AC = 34a \\ne 46a$.</p>
+          <p><strong>b) Đúng:</strong> Theo quy tắc hình bình hành, $|\\overrightarrow{AB} + \\overrightarrow{AD}| = |\\overrightarrow{AC}| = 34a$.</p>
+          <p><strong>c) Sai:</strong> $\\overrightarrow{AM} = \\overrightarrow{AD} + \\overrightarrow{DM} = \\overrightarrow{AD} + \\frac{1}{2}\\overrightarrow{AB} \\ne \\frac{1}{2}(\\overrightarrow{AB} + \\overrightarrow{AD})$.</p>
+          <p><strong>d) Sai:</strong> $\\overrightarrow{AM} - \\overrightarrow{AD} = \\overrightarrow{DM}$, còn $\\overrightarrow{BM} - \\overrightarrow{BC} = \\overrightarrow{CM}$. Do $M$ là trung điểm $CD$ nên $\\overrightarrow{DM}$ và $\\overrightarrow{CM}$ là hai vectơ <em>đối nhau</em> ($\\overrightarrow{DM} = -\\overrightarrow{CM}$).</p>
+        `
+      },
+      {
+        id: 15, code: 'II.3', part: 'part2', partLabel: 'Phần II • Câu 3 (tối đa 1,0 đ)',
+        question: 'Trong mặt phẳng toạ độ $Oxy$, cho ba điểm $M(-2; 3)$, $N(0; -1)$ và $P(-2; 7)$. Xét tính Đúng – Sai trong các khẳng định sau:',
+        statements: [
+          { label: 'a)', text: '$\\overrightarrow{MN} = (-2; 4)$.', answer: false },
+          { label: 'b)', text: 'Trọng tâm của tam giác $MNP$ là $G\\left(-\\frac{4}{3}; 3\\right)$.', answer: true },
+          { label: 'c)', text: '$\\overrightarrow{MN} \\cdot \\overrightarrow{MP} = -18$.', answer: false },
+          { label: 'd)', text: 'Với $Q(-4; 11)$ thì tứ giác $MNPQ$ là hình bình hành.', answer: true }
+        ],
+        formulaTitle: 'Chương IV – Tọa độ vectơ, trọng tâm & tích vô hướng',
+        formula: '$\\overrightarrow{MN} = (x_N-x_M; y_N-y_M)$ ; $G\\left(\\frac{x_M+x_N+x_P}{3}; \\frac{y_M+y_N+y_P}{3}\\right)$ ; $\\vec{u}\\cdot\\vec{v} = xx\'+yy\'$',
+        solution: `
+          <p><strong>a) Sai:</strong> $\\overrightarrow{MN} = (0 - (-2); -1 - 3) = (2; -4) \\ne (-2; 4)$.</p>
+          <p><strong>b) Đúng:</strong> $x_G = \\frac{-2 + 0 + (-2)}{3} = -\\frac{4}{3}$, $y_G = \\frac{3 + (-1) + 7}{3} = 3 \\Rightarrow G\\left(-\\frac{4}{3}; 3\\right)$.</p>
+          <p><strong>c) Sai:</strong> $\\overrightarrow{MN} = (2; -4)$, $\\overrightarrow{MP} = (0; 4) \\Rightarrow \\overrightarrow{MN}\\cdot\\overrightarrow{MP} = 2(0) + (-4)(4) = -16 \\ne -18$.</p>
+          <p><strong>d) Đúng:</strong> Với $Q(-4; 11)$, ta có $\\overrightarrow{MQ} = (-2; 8) = \\overrightarrow{NP}$ (và $M, N, P$ không thẳng hàng) nên $MNPQ$ là hình bình hành.</p>
+        `
+      },
+      {
+        id: 16, code: 'II.4', part: 'part2', partLabel: 'Phần II • Câu 4 (tối đa 1,0 đ)',
+        question: 'Cho tam giác $MNP$ có $MN = 15$, $MP = 24$ và $\\widehat{M} = 60^\\circ$. Xét tính Đúng – Sai trong các khẳng định sau:',
+        statements: [
+          { label: 'a)', text: '$NP = 24$.', answer: false },
+          { label: 'b)', text: 'Số đo góc $\\widehat{P}$ (làm tròn đến hàng đơn vị) bằng $82^\\circ$.', answer: false },
+          { label: 'c)', text: 'Diện tích tam giác $MNP$ bằng $90\\sqrt{3}$.', answer: true },
+          { label: 'd)', text: 'Bán kính đường tròn ngoại tiếp tam giác $MNP$ bằng $7\\sqrt{3}$.', answer: true }
+        ],
+        formulaTitle: 'Chương III – Định lí Côsin, Định lí Sin & Diện tích tam giác',
+        formula: '$NP^2 = MN^2+MP^2-2MN\\cdot MP\\cos M$ ; $S = \\frac{1}{2}MN\\cdot MP\\sin M$ ; $R = \\frac{NP}{2\\sin M}$',
+        solution: `
+          <p><strong>a) Sai:</strong> $NP^2 = 15^2 + 24^2 - 2\\cdot 15\\cdot 24\\cdot\\cos 60^\\circ = 441 \\Rightarrow NP = 21 \\ne 24$.</p>
+          <p><strong>b) Sai:</strong> $\\cos P = \\frac{24^2 + 21^2 - 15^2}{2\\cdot 24\\cdot 21} = \\frac{11}{14} \\Rightarrow \\widehat{P} \\approx 38^\\circ \\ne 82^\\circ$ ($82^\\circ$ là số đo góc $\\widehat{N}$).</p>
+          <p><strong>c) Đúng:</strong> $S = \\frac{1}{2}\\cdot 15\\cdot 24\\cdot\\frac{\\sqrt{3}}{2} = 90\\sqrt{3}$.</p>
+          <p><strong>d) Đúng:</strong> $R = \\frac{21}{2\\sin 60^\\circ} = \\frac{21}{\\sqrt{3}} = 7\\sqrt{3}$.</p>
+        `
+      },
+
+      // PHẦN III (6 câu)
+      {
+        id: 17, code: 'III.1', part: 'part3', partLabel: 'Phần III • Câu 1 (0,50 đ)',
+        question: 'Trên bản đồ một khu du lịch được gắn hệ trục toạ độ $Oxy$ (đơn vị trên mỗi trục là km). Một chiếc cáp treo chạy thẳng từ ga $S(1; 2)$ đến ga $T(10; -10)$. Tính độ dài quãng đường cáp treo (đơn vị: km).',
+        acceptedAnswers: ['15'], displayAnswer: '15',
+        formulaTitle: 'Chương IV – Độ dài đoạn thẳng trong $Oxy$',
+        formula: '$ST = \\sqrt{(x_T - x_S)^2 + (y_T - y_S)^2}$',
+        solution: '<p>$ST = \\sqrt{(10 - 1)^2 + (-10 - 2)^2} = \\sqrt{9^2 + (-12)^2} = \\sqrt{225} = 15\\text{ (km)}$. <strong>→ Đáp số: 15.</strong></p>'
+      },
+      {
+        id: 18, code: 'III.2', part: 'part3', partLabel: 'Phần III • Câu 2 (0,50 đ)',
+        question: `Từ ngã ba $A$, hai con đường thẳng $AB$ và $AC$ hợp với nhau một góc $60^\\circ$. Thư viện ở vị trí $B$ cách $A$ là $4,5\\text{ km}$, sân vận động ở vị trí $C$ cách $A$ là $12\\text{ km}$ (như hình vẽ). Hỏi khoảng cách giữa thư viện và sân vận động (theo đường chim bay) bằng bao nhiêu km?
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 260 125" class="w-64 h-32 bg-white border border-slate-200 rounded-xl p-1">
+              <!-- Hai con đường AB (4,5 km) và AC (12 km) hợp góc 60 độ -->
+              <line x1="36" y1="100" x2="226" y2="100" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+              <line x1="36" y1="100" x2="226" y2="100" stroke="#ffffff" stroke-width="1" stroke-dasharray="5 4"/>
+              <line x1="36" y1="100" x2="78" y2="28" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+              <line x1="36" y1="100" x2="78" y2="28" stroke="#ffffff" stroke-width="1" stroke-dasharray="5 4"/>
+              <!-- Đường chim bay BC nét đứt -->
+              <line x1="78" y1="28" x2="226" y2="100" stroke="#4f46e5" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <!-- Cung góc 60 độ tại A -->
+              <path d="M 60,100 A 24,24 0 0,0 48,79" fill="none" stroke="#4f46e5" stroke-width="1.5"/>
+              <!-- Icon nhỏ Thư viện (B) & Sân vận động (C) -->
+              <polygon points="84,18 92,12 100,18" fill="#4f46e5"/>
+              <rect x="86" y="18" width="12" height="8" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1"/>
+              <polygon points="205,82 213,76 221,82" fill="#0f766e"/>
+              <rect x="207" y="82" width="12" height="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="1"/>
+              <!-- Điểm và nhãn -->
+              <circle cx="36" cy="100" r="2.6" fill="#0f172a"/>
+              <circle cx="78" cy="28" r="2.6" fill="#0f172a"/>
+              <circle cx="226" cy="100" r="2.6" fill="#0f172a"/>
+              <text x="23" y="112" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">A</text>
+              <text x="64" y="29" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">B</text>
+              <text x="225" y="115" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">C</text>
+              <text x="103" y="21" font-size="9.5" font-weight="bold" fill="#334155">Thư viện</text>
+              <text x="176" y="72" font-size="9.5" font-weight="bold" fill="#334155">Sân vận động</text>
+              <text x="14" y="64" font-size="10" font-weight="bold" fill="#334155">4,5 km</text>
+              <text x="116" y="116" font-size="10.5" font-weight="bold" fill="#334155">12 km</text>
+              <text x="58" y="88" font-size="10" font-weight="bold" fill="#4f46e5">60°</text>
+            </svg>
+          </div>`,
+        acceptedAnswers: ['10,5', '10.5'], displayAnswer: '10,5',
+        formulaTitle: 'Chương III – Định lí Côsin',
+        formula: '$BC^2 = AB^2 + AC^2 - 2 \\cdot AB \\cdot AC \\cdot \\cos A$',
+        solution: '<p>$BC^2 = 4,5^2 + 12^2 - 2 \\cdot 4,5 \\cdot 12 \\cdot \\cos 60^\\circ = 20,25 + 144 - 54 = 110,25$.</p><p>Suy ra $BC = \\sqrt{110,25} = 10,5\\text{ (km)}$. <strong>→ Đáp số: 10,5.</strong></p>'
+      },
+      {
+        id: 19, code: 'III.3', part: 'part3', partLabel: 'Phần III • Câu 3 (0,50 đ)',
+        question: `Hai hòn đảo nhỏ $C$ và $D$ nằm ngoài khơi. Để tính khoảng cách giữa hai hòn đảo, từ hai vị trí $A$ và $B$ trên bờ biển cách nhau $500\\text{ m}$, người ta đo được $\\widehat{CAB} = 65^\\circ$, $\\widehat{CBA} = 35^\\circ$, $\\widehat{DAB} = 40^\\circ$ và $\\widehat{DBA} = 80^\\circ$ (như hình vẽ). Tính khoảng cách giữa hai hòn đảo $C$ và $D$ (đơn vị: m, làm tròn đến hàng đơn vị).
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 260 175" class="w-64 h-44 bg-white border border-slate-200 rounded-xl p-1">
+              <!-- Biển phía trên -->
+              <rect x="6" y="6" width="248" height="163" rx="6" fill="#f1f5f9"/>
+              <!-- Bờ biển A(34,146), B(214,146); Đảo C(78,51), Đảo D(191,15) theo đúng tỉ lệ góc 65-35 & 40-80 -->
+              <!-- Hòn đảo nhỏ tại C và D -->
+              <ellipse cx="78" cy="51" rx="13" ry="6" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.2"/>
+              <ellipse cx="191" cy="20" rx="13" ry="6" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.2"/>
+              <!-- Các đoạn nối A, B, C, D -->
+              <line x1="34" y1="146" x2="214" y2="146" stroke="#0f172a" stroke-width="2"/>
+              <line x1="34" y1="146" x2="78" y2="51" stroke="#334155" stroke-width="1.6"/>
+              <line x1="214" y1="146" x2="78" y2="51" stroke="#334155" stroke-width="1.6"/>
+              <line x1="34" y1="146" x2="191" y2="20" stroke="#334155" stroke-width="1.6"/>
+              <line x1="214" y1="146" x2="191" y2="20" stroke="#334155" stroke-width="1.6"/>
+              <!-- Điểm và nhãn -->
+              <circle cx="34" cy="146" r="2.8" fill="#0f172a"/>
+              <circle cx="214" cy="146" r="2.8" fill="#0f172a"/>
+              <circle cx="78" cy="51" r="2.6" fill="#4f46e5"/>
+              <circle cx="191" cy="20" r="2.6" fill="#4f46e5"/>
+              <text x="20" y="150" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">A</text>
+              <text x="220" y="150" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">B</text>
+              <text x="61" y="42" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">C</text>
+              <text x="204" y="18" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">D</text>
+              <text x="108" y="162" font-size="10.5" font-weight="bold" fill="#334155">500 m</text>
+            </svg>
+          </div>`,
+        acceptedAnswers: ['329'], displayAnswer: '329',
+        formulaTitle: 'Chương III – Định lí Sin & Định lí Côsin',
+        formula: '$\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C}$ ; $CD^2 = AC^2 + AD^2 - 2AC\\cdot AD\\cos\\widehat{CAD}$',
+        solution: `
+          <p>• Trong $\\triangle ABC$: $\\widehat{ACB} = 180^\\circ - 65^\\circ - 35^\\circ = 80^\\circ \\Rightarrow AC = \\frac{500\\sin 35^\\circ}{\\sin 80^\\circ} \\approx 291,21\\text{ (m)}$.</p>
+          <p>• Trong $\\triangle ABD$: $\\widehat{ADB} = 180^\\circ - 40^\\circ - 80^\\circ = 60^\\circ \\Rightarrow AD = \\frac{500\\sin 80^\\circ}{\\sin 60^\\circ} \\approx 568,58\\text{ (m)}$.</p>
+          <p>• Trong $\\triangle ACD$: $\\widehat{CAD} = 65^\\circ - 40^\\circ = 25^\\circ$.</p>
+          <p>$$CD = \\sqrt{AC^2 + AD^2 - 2 \\cdot AC \\cdot AD \\cdot \\cos 25^\\circ} \\approx 328,57 \\approx 329\\text{ (m)}$$ <strong>→ Đáp số: 329.</strong></p>
+        `
+      },
+      {
+        id: 20, code: 'III.4', part: 'part3', partLabel: 'Phần III • Câu 4 (0,50 đ)',
+        question: 'Trong mặt phẳng toạ độ $Oxy$ (đơn vị trên mỗi trục là mét), một chiếc drone bay theo đường gấp khúc từ $A(0; 0)$ đến $B(30; 40)$, rồi đến $C(70; 10)$, rồi đến $D(100; 60)$. Trong suốt quá trình bay, drone chịu tác dụng của lực gió $\\vec{F}$ không đổi, có độ lớn $5\\text{ N}$ và có hướng hợp với tia $Ox$ một góc $135^\\circ$ (hướng lên phía trên). Biết công của lực $\\vec{F}$ trên mỗi đoạn dịch chuyển $\\overrightarrow{MN}$ là $\\vec{F} \\cdot \\overrightarrow{MN}$. Tính tổng công của lực gió trên cả quãng đường (đơn vị: J, làm tròn đến hàng đơn vị).',
+        acceptedAnswers: ['-141'], displayAnswer: '-141',
+        formulaTitle: 'Chương IV – Quy tắc ba điểm & Tích vô hướng theo tọa độ',
+        formula: '$\\vec{F} = (|\\vec{F}|\\cos\\alpha; |\\vec{F}|\\sin\\alpha)$ ; $\\vec{F}\\cdot\\overrightarrow{AB} + \\vec{F}\\cdot\\overrightarrow{BC} + \\vec{F}\\cdot\\overrightarrow{CD} = \\vec{F}\\cdot\\overrightarrow{AD}$',
+        solution: `
+          <p>• Lực gió $\\vec{F}$ có độ lớn $5\\text{ N}$, hướng hợp tia $Ox$ góc $135^\\circ$ (hướng lên trên) nên:</p>
+          <p>$$\\vec{F} = (5\\cos 135^\\circ; 5\\sin 135^\\circ) = \\left(-\\frac{5\\sqrt{2}}{2}; \\frac{5\\sqrt{2}}{2}\\right)$$</p>
+          <p>• Tổng công trên cả quãng đường gấp khúc: $A = \\vec{F} \\cdot (\\overrightarrow{AB} + \\overrightarrow{BC} + \\overrightarrow{CD}) = \\vec{F} \\cdot \\overrightarrow{AD}$.</p>
+          <p>• Với $\\overrightarrow{AD} = (100; 60)$: $A = -\\frac{5\\sqrt{2}}{2}\\cdot 100 + \\frac{5\\sqrt{2}}{2}\\cdot 60 = -100\\sqrt{2} \\approx -141\\text{ (J)}$. <strong>→ Đáp số: -141.</strong></p>
+        `
+      },
+      {
+        id: 21, code: 'III.5', part: 'part3', partLabel: 'Phần III • Câu 5 (0,50 đ)',
+        question: 'Trên bản đồ được gắn hệ trục toạ độ $Oxy$ (đơn vị trên mỗi trục là km), ba trạm quan sát đặt tại $A(2; 0), B(10; 2)$ và $C(4; 6)$. Người ta đặt một cột thu phát sóng tại điểm $H(a; b)$ sao cho $\\overrightarrow{AH} \\perp \\overrightarrow{BC}$ và $\\overrightarrow{BH} \\perp \\overrightarrow{AC}$. Tính $a + b$ (làm tròn đến hàng phần trăm).',
+        acceptedAnswers: ['8,36', '8.36'], displayAnswer: '8,36',
+        formulaTitle: 'Chương IV – Điều kiện vuông góc theo tọa độ',
+        formula: '$\\vec{u} \\perp \\vec{v} \\Leftrightarrow xx\' + yy\' = 0$',
+        solution: `
+          <p>• Ta có $\\overrightarrow{BC} = (-6; 4)$, $\\overrightarrow{AC} = (2; 6)$, $\\overrightarrow{AH} = (a - 2; b)$, $\\overrightarrow{BH} = (a - 10; b - 2)$.</p>
+          <p>• Điều kiện vuông góc:</p>
+          <p>$$\\begin{cases} -6(a - 2) + 4b = 0 \\\\ 2(a - 10) + 6(b - 2) = 0 \\end{cases} \\Leftrightarrow \\begin{cases} -3a + 2b = -6 \\\\ a + 3b = 16 \\end{cases} \\Leftrightarrow \\begin{cases} a = \\frac{50}{11} \\\\ b = \\frac{42}{11} \\end{cases}$$</p>
+          <p>• Vậy $a + b = \\frac{92}{11} \\approx 8,36$. <strong>→ Đáp số: 8,36.</strong></p>
+        `
+      },
+      {
+        id: 22, code: 'III.6', part: 'part3', partLabel: 'Phần III • Câu 6 (0,50 đ)',
+        question: 'Một mảnh đất hình tam giác $ABC$ có $AB = 50\\text{ m}$, $AC = 70\\text{ m}$ và $\\widehat{A} = 120^\\circ$. Người ta làm một lối đi thẳng từ $A$ đến trung điểm $M$ của cạnh $BC$. Tính độ dài lối đi $AM$ (đơn vị: m, làm tròn đến hàng phần mười).',
+        acceptedAnswers: ['31,2', '31.2'], displayAnswer: '31,2',
+        formulaTitle: 'Chương IV – Hệ thức trung điểm & Bình phương vô hướng',
+        formula: '$\\overrightarrow{AM} = \\frac{1}{2}(\\overrightarrow{AB} + \\overrightarrow{AC})$ ; $|\\vec{u} + \\vec{v}|^2 = |\\vec{u}|^2 + |\\vec{v}|^2 + 2|\\vec{u}||\\vec{v}|\\cos(\\vec{u}, \\vec{v})$',
+        solution: `
+          <p>Vì $M$ là trung điểm $BC$ nên $\\overrightarrow{AM} = \\frac{1}{2}(\\overrightarrow{AB} + \\overrightarrow{AC})$. Bình phương hai vế:</p>
+          <p>$$AM^2 = \\frac{1}{4}\\left(AB^2 + AC^2 + 2\\cdot AB\\cdot AC\\cdot\\cos 120^\\circ\\right) = \\frac{1}{4}(2500 + 4900 - 3500) = 975$$</p>
+          <p>Suy ra $AM = \\sqrt{975} = 5\\sqrt{39} \\approx 31,2\\text{ (m)}$. <strong>→ Đáp số: 31,2.</strong></p>
+        `
+      }
+    ];
+
+    // ==================== ĐỀ SỐ 06 - THCS & THPT LÊ THỊ HỒNG GẤM (22 CÂU) ====================
+    const QUESTIONS_LTHG6 = [
+      // PHẦN I (12 câu)
+      {
+        id: 1, code: 'I.1', part: 'part1', partLabel: 'Phần I • Câu 1 (0,25 đ)',
+        question: 'Cho hai tập hợp $E = \\{2; 4; 5; 7; 8\\}$ và $F = \\{1; 2; 4; 10\\}$. Tập hợp $E \\cap F$ là:',
+        options: ['$\\{5; 7; 8\\}$.', '$\\{1; 2; 4; 5; 7; 8; 10\\}$.', '$\\{1; 10\\}$.', '$\\{2; 4\\}$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương I – Phép giao hai tập hợp',
+        formula: '$E \\cap F = \\{x \\mid x \\in E \\text{ và } x \\in F\\}$',
+        solution: '<p>Các phần tử chung của $E$ và $F$ là $2$ và $4 \\Rightarrow E \\cap F = \\{2; 4\\}$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 2, code: 'I.2', part: 'part1', partLabel: 'Phần I • Câu 2 (0,25 đ)',
+        question: 'Điểm nào sau đây thuộc miền nghiệm của bất phương trình $5x - y + 3 > 0$?',
+        options: ['$M(-3; -1)$.', '$N(0; 2)$.', '$P(-1; 3)$.', '$Q(-2; -2)$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương II – Nghiệm của BPT bậc nhất hai ẩn',
+        formula: 'Thay tọa độ $(x_0; y_0)$ vào BPT để kiểm tra.',
+        solution: '<p>Thay $N(0; 2)$ vào vế trái: $5(0) - 2 + 3 = 1 > 0$ (Đúng). <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 3, code: 'I.3', part: 'part1', partLabel: 'Phần I • Câu 3 (0,25 đ)',
+        question: 'Cho tam giác $MNP$ có $MN = 7$, $MP = 3$ và $NP = 5$. Giá trị của $\\cos N$ bằng:',
+        options: ['$-\\frac{13}{14}$.', '$\\frac{11}{14}$.', '$-\\frac{1}{2}$.', '$\\frac{13}{14}$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương III – Hệ quả định lí Côsin',
+        formula: '$\\cos N = \\frac{MN^2 + NP^2 - MP^2}{2 \\cdot MN \\cdot NP}$',
+        solution: '<p>$$\\cos N = \\frac{7^2 + 5^2 - 3^2}{2 \\cdot 7 \\cdot 5} = \\frac{49 + 25 - 9}{70} = \\frac{65}{70} = \\frac{13}{14}$$ <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 4, code: 'I.4', part: 'part1', partLabel: 'Phần I • Câu 4 (0,25 đ)',
+        question: 'Cho tứ giác $ABCD$. Thu gọn vectơ $\\vec{u} = \\overrightarrow{BC} - \\overrightarrow{BA} + \\overrightarrow{CD}$ ta được:',
+        options: ['$\\vec{u} = \\overrightarrow{DA}$.', '$\\vec{u} = \\overrightarrow{AD}$.', '$\\vec{u} = \\overrightarrow{AC}$.', '$\\vec{u} = \\overrightarrow{BD}$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương IV – Quy tắc hiệu & Quy tắc ba điểm',
+        formula: '$\\overrightarrow{BC} - \\overrightarrow{BA} = \\overrightarrow{AC}$ ; $\\overrightarrow{AC} + \\overrightarrow{CD} = \\overrightarrow{AD}$',
+        solution: '<p>$\\vec{u} = (\\overrightarrow{BC} - \\overrightarrow{BA}) + \\overrightarrow{CD} = \\overrightarrow{AC} + \\overrightarrow{CD} = \\overrightarrow{AD}$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 5, code: 'I.5', part: 'part1', partLabel: 'Phần I • Câu 5 (0,25 đ)',
+        question: 'Cho tam giác $MNP$ có trọng tâm $G$. Khẳng định nào sau đây là <strong>đúng</strong>?',
+        options: [
+          '$\\overrightarrow{GM} + \\overrightarrow{GN} = \\overrightarrow{GP}$.',
+          '$\\overrightarrow{MG} + \\overrightarrow{NG} = \\overrightarrow{PG}$.',
+          '$\\overrightarrow{MG} + \\overrightarrow{NG} + \\overrightarrow{PG} = \\vec{0}$.',
+          '$\\overrightarrow{GM} + \\overrightarrow{GP} = \\overrightarrow{GN}$.'
+        ],
+        correctIndex: 2,
+        formulaTitle: 'Chương IV – Hệ thức trọng tâm tam giác',
+        formula: '$\\overrightarrow{GM} + \\overrightarrow{GN} + \\overrightarrow{GP} = \\vec{0} \\Leftrightarrow \\overrightarrow{MG} + \\overrightarrow{NG} + \\overrightarrow{PG} = \\vec{0}$',
+        solution: '<p>Từ $\\overrightarrow{GM} + \\overrightarrow{GN} + \\overrightarrow{GP} = \\vec{0}$, nhân hai vế với $-1$ được $\\overrightarrow{MG} + \\overrightarrow{NG} + \\overrightarrow{PG} = \\vec{0}$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 6, code: 'I.6', part: 'part1', partLabel: 'Phần I • Câu 6 (0,25 đ)',
+        question: 'Cho tam giác $MNP$ vuông cân tại $M$ có $MN = 7a$. Độ dài của vectơ $\\overrightarrow{NM} - \\overrightarrow{NP}$ bằng:',
+        options: ['$\\frac{7a\\sqrt{2}}{2}$.', '$7a\\sqrt{2}$.', '$7a\\sqrt{3}$.', '$7a$.'],
+        correctIndex: 3,
+        formulaTitle: 'Chương IV – Quy tắc hiệu hai vectơ',
+        formula: '$\\overrightarrow{NM} - \\overrightarrow{NP} = \\overrightarrow{PM}$',
+        solution: '<p>Vì $\\triangle MNP$ vuông cân tại $M$ nên $PM = MN = 7a \\Rightarrow |\\overrightarrow{NM} - \\overrightarrow{NP}| = |\\overrightarrow{PM}| = 7a$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 7, code: 'I.7', part: 'part1', partLabel: 'Phần I • Câu 7 (0,25 đ)',
+        question: 'Trong mặt phẳng toạ độ $Oxy$, cho hai điểm $E(0; 5)$ và $F(-2; 3)$. Toạ độ trung điểm $H$ của đoạn thẳng $EF$ là:',
+        options: ['$H(-2; 8)$.', '$H(-1; -1)$.', '$H(-1; 4)$.', '$H(4; -1)$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương IV – Tọa độ trung điểm',
+        formula: '$H\\left(\\frac{x_E + x_F}{2}; \\frac{y_E + y_F}{2}\\right)$',
+        solution: '<p>$x_H = \\frac{0 + (-2)}{2} = -1$ ; $y_H = \\frac{5 + 3}{2} = 4 \\Rightarrow H(-1; 4)$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 8, code: 'I.8', part: 'part1', partLabel: 'Phần I • Câu 8 (0,25 đ)',
+        question: 'Trong mặt phẳng toạ độ $Oxy$, cho hai vectơ $\\vec{a} = (3; -3)$ và $\\vec{b} = (-3; 5)$. Toạ độ của vectơ $\\vec{u} = 4\\vec{a} + 3\\vec{b}$ là:',
+        options: ['$(3; 3)$.', '$(21; -27)$.', '$(3; -3)$.', '$(-3; 3)$.'],
+        correctIndex: 0,
+        formulaTitle: 'Chương IV – Phép toán tọa độ vectơ',
+        formula: '$k\\vec{a} = (kx; ky)$ ; $\\vec{u} + \\vec{v} = (x + x\'; y + y\')$',
+        solution: '<p>• $4\\vec{a} = (12; -12)$, $3\\vec{b} = (-9; 15)$.</p><p>• $\\vec{u} = (12 - 9; -12 + 15) = (3; 3)$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 9, code: 'I.9', part: 'part1', partLabel: 'Phần I • Câu 9 (0,25 đ)',
+        question: 'Trong mặt phẳng toạ độ $Oxy$, cho ba điểm $M(5; -1)$, $N(4; 5)$ và $P(0; 0)$. Tích vô hướng $\\overrightarrow{NM} \\cdot \\overrightarrow{NP}$ bằng:',
+        options: ['$26$.', '$-34$.', '$19$.', '$-26$.'],
+        correctIndex: 0,
+        formulaTitle: 'Chương IV – Tọa độ vectơ & Tích vô hướng',
+        formula: '$\\overrightarrow{NM} = (x_M-x_N; y_M-y_N)$ ; $\\vec{u}\\cdot\\vec{v} = xx\' + yy\'$',
+        solution: '<p>• $\\overrightarrow{NM} = (1; -6)$ và $\\overrightarrow{NP} = (-4; -5)$.</p><p>• $\\overrightarrow{NM} \\cdot \\overrightarrow{NP} = 1(-4) + (-6)(-5) = -4 + 30 = 26$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 10, code: 'I.10', part: 'part1', partLabel: 'Phần I • Câu 10 (0,25 đ)',
+        question: 'Cho tam giác $MNP$ có $MP = 12$, $\\widehat{N} = 60^\\circ$ và $\\widehat{P} = 30^\\circ$. Độ dài cạnh $MN$ bằng:',
+        options: ['$12\\sqrt{3}$.', '$8\\sqrt{3}$.', '$4\\sqrt{3}$.', '$2\\sqrt{3}$.'],
+        correctIndex: 2,
+        formulaTitle: 'Chương III – Định lí Sin',
+        formula: '$\\frac{MN}{\\sin P} = \\frac{MP}{\\sin N}$',
+        solution: '<p>$$MN = \\frac{MP \\cdot \\sin P}{\\sin N} = \\frac{12 \\cdot \\sin 30^\\circ}{\\sin 60^\\circ} = \\frac{12 \\cdot \\frac{1}{2}}{\\frac{\\sqrt{3}}{2}} = 4\\sqrt{3}$$ <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 11, code: 'I.11', part: 'part1', partLabel: 'Phần I • Câu 11 (0,25 đ)',
+        question: `Cho hai vectơ $\\vec{u}, \\vec{v}$ trong hình sau:
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 184 140" class="w-48 h-36 bg-white border border-slate-200 rounded-xl p-1">
+              <!-- Lưới 8x6 ô vuông (mỗi ô 20x20, gốc ở (12, 10)) -->
+              <g stroke="#cbd5e1" stroke-width="1">
+                <!-- Đường ngang (7 đường) -->
+                <line x1="12" y1="10" x2="172" y2="10"/>
+                <line x1="12" y1="30" x2="172" y2="30"/>
+                <line x1="12" y1="50" x2="172" y2="50"/>
+                <line x1="12" y1="70" x2="172" y2="70"/>
+                <line x1="12" y1="90" x2="172" y2="90"/>
+                <line x1="12" y1="110" x2="172" y2="110"/>
+                <line x1="12" y1="130" x2="172" y2="130"/>
+                <!-- Đường dọc (9 đường) -->
+                <line x1="12" y1="10" x2="12" y2="130"/>
+                <line x1="32" y1="10" x2="32" y2="130"/>
+                <line x1="52" y1="10" x2="52" y2="130"/>
+                <line x1="72" y1="10" x2="72" y2="130"/>
+                <line x1="92" y1="10" x2="92" y2="130"/>
+                <line x1="112" y1="10" x2="112" y2="130"/>
+                <line x1="132" y1="10" x2="132" y2="130"/>
+                <line x1="152" y1="10" x2="152" y2="130"/>
+                <line x1="172" y1="10" x2="172" y2="130"/>
+              </g>
+              <defs>
+                <marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+                </marker>
+              </defs>
+              <!-- Vectơ v: từ (1,5)=(32,110) lên (2,3)=(52,70) => (+1; +2) -->
+              <circle cx="32" cy="110" r="2.2" fill="#0f172a"/>
+              <line x1="32" y1="110" x2="52" y2="70" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr6)"/>
+              <!-- Vectơ u: từ (6,1)=(132,30) xuống (4,5)=(92,110) => (-2; -4) -->
+              <circle cx="132" cy="30" r="2.2" fill="#0f172a"/>
+              <line x1="132" y1="30" x2="92" y2="110" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr6)"/>
+              <!-- Nhãn vectơ v và u -->
+              <text x="27" y="92" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">v</text>
+              <line x1="27" y1="82" x2="34" y2="82" stroke="#0f172a" stroke-width="1"/>
+              <text x="119" y="75" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">u</text>
+              <line x1="119" y1="65" x2="126" y2="65" stroke="#0f172a" stroke-width="1"/>
+            </svg>
+          </div>
+          Đẳng thức nào sau đây <strong>đúng</strong>?`,
+        options: ['$\\vec{u} = 2\\vec{v}$.', '$\\vec{u} = -2\\vec{v}$.', '$\\vec{u} = \\frac{1}{2}\\vec{v}$.', '$\\vec{u} = -\\frac{1}{2}\\vec{v}$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương IV – Tích của một số với một vectơ',
+        formula: '$\\vec{u} = k\\vec{v}$ với $k < 0$ khi hai vectơ ngược hướng và $|k| = \\frac{|\\vec{u}|}{|\\vec{v}|}$.',
+        solution: '<p>Dựa trên lưới ô vuông: $\\vec{v} = (1; 2)$ và $\\vec{u} = (-2; -4) = -2(1; 2)$. Hai vectơ ngược hướng và $|\\vec{u}| = 2|\\vec{v}| \\Rightarrow \\vec{u} = -2\\vec{v}$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 12, code: 'I.12', part: 'part1', partLabel: 'Phần I • Câu 12 (0,25 đ)',
+        question: 'Cho tam giác $MNP$ có $MN = 5$, $NP = 6$ và $\\widehat{N} = 150^\\circ$. Tích vô hướng $\\overrightarrow{NM} \\cdot \\overrightarrow{NP}$ bằng:',
+        options: ['$15\\sqrt{3}$.', '$-15\\sqrt{3}$.', '$15$.', '$30$.'],
+        correctIndex: 1,
+        formulaTitle: 'Chương IV – Định nghĩa tích vô hướng',
+        formula: '$\\overrightarrow{NM} \\cdot \\overrightarrow{NP} = NM \\cdot NP \\cdot \\cos\\widehat{N}$',
+        solution: '<p>$\\overrightarrow{NM} \\cdot \\overrightarrow{NP} = 5 \\cdot 6 \\cdot \\cos 150^\\circ = 30 \\cdot \\left(-\\frac{\\sqrt{3}}{2}\\right) = -15\\sqrt{3}$. <strong>→ Chọn B.</strong></p>'
+      },
+
+      // PHẦN II (4 câu)
+      {
+        id: 13, code: 'II.1', part: 'part2', partLabel: 'Phần II • Câu 1 (tối đa 1,0 đ)',
+        question: 'Cho hai tập hợp $E = [-6; 1)$ và $F = [-3; 3]$. Xét tính Đúng – Sai trong các khẳng định sau:',
+        statements: [
+          { label: 'a)', text: '$E \\cap F = [-3; 1]$.', answer: false },
+          { label: 'b)', text: '$E \\cup F = [-6; 3]$.', answer: true },
+          { label: 'c)', text: '$E \\setminus F = [-6; -3)$.', answer: true },
+          { label: 'd)', text: '$F \\setminus E = [1; 3]$.', answer: true }
+        ],
+        formulaTitle: 'Chương I – Các phép toán trên tập con của $\\mathbb{R}$',
+        formula: '$E \\cap F, E \\cup F, E \\setminus F, F \\setminus E$',
+        solution: `
+          <p><strong>a) Sai:</strong> Vì $1 \\notin E$ nên $E \\cap F = [-3; 1)$.</p>
+          <p><strong>b) Đúng:</strong> $E \\cup F = [-6; 3]$.</p>
+          <p><strong>c) Đúng:</strong> Vì $-3 \\in F$ nên $E \\setminus F = [-6; -3)$.</p>
+          <p><strong>d) Đúng:</strong> Vì $1 \\in F$ và $1 \\notin E$ nên $F \\setminus E = [1; 3]$.</p>
+        `
+      },
+      {
+        id: 14, code: 'II.2', part: 'part2', partLabel: 'Phần II • Câu 2 (tối đa 1,0 đ)',
+        question: 'Cho hình chữ nhật $ABCD$ có $AB = 10a$ và $AD = 24a$. Gọi $M$ là trung điểm của cạnh $BC$. Xét tính Đúng – Sai trong các khẳng định sau:',
+        statements: [
+          { label: 'a)', text: '$|\\overrightarrow{AC}| = 34a$.', answer: false },
+          { label: 'b)', text: '$|\\overrightarrow{AB} + \\overrightarrow{AD}| = 26a$.', answer: true },
+          { label: 'c)', text: '$\\overrightarrow{AM} = \\frac{1}{2}(\\overrightarrow{AB} + \\overrightarrow{AC})$.', answer: true },
+          { label: 'd)', text: '$\\overrightarrow{AM} - \\overrightarrow{AB} = \\overrightarrow{MC}$.', answer: true }
+        ],
+        formulaTitle: 'Chương IV – Quy tắc hình bình hành, trung điểm & hiệu',
+        formula: '$\\overrightarrow{AB}+\\overrightarrow{AD}=\\overrightarrow{AC}$ ; $\\overrightarrow{AB}+\\overrightarrow{AC}=2\\overrightarrow{AM}$ ; $\\overrightarrow{AM}-\\overrightarrow{AB}=\\overrightarrow{BM}$',
+        solution: `
+          <p>Trong hình chữ nhật $ABCD$, đường chéo $AC = \\sqrt{(10a)^2 + (24a)^2} = \\sqrt{676a^2} = 26a$.</p>
+          <p><strong>a) Sai:</strong> $|\\overrightarrow{AC}| = 26a \\ne 34a$.</p>
+          <p><strong>b) Đúng:</strong> $|\\overrightarrow{AB} + \\overrightarrow{AD}| = |\\overrightarrow{AC}| = 26a$.</p>
+          <p><strong>c) Đúng:</strong> Do $M$ là trung điểm $BC$ nên $\\overrightarrow{AM} = \\frac{1}{2}(\\overrightarrow{AB} + \\overrightarrow{AC})$.</p>
+          <p><strong>d) Đúng:</strong> $\\overrightarrow{AM} - \\overrightarrow{AB} = \\overrightarrow{BM} = \\overrightarrow{MC}$ (vì $M$ là trung điểm $BC$).</p>
+        `
+      },
+      {
+        id: 15, code: 'II.3', part: 'part2', partLabel: 'Phần II • Câu 3 (tối đa 1,0 đ)',
+        question: 'Trong mặt phẳng toạ độ $Oxy$, cho ba điểm $M(-3; 3)$, $N(-1; 2)$ và $P(3; 7)$. Xét tính Đúng – Sai trong các khẳng định sau:',
+        statements: [
+          { label: 'a)', text: '$\\overrightarrow{MN} = (-2; 1)$.', answer: false },
+          { label: 'b)', text: 'Trọng tâm của tam giác $MNP$ là $G\\left(-\\frac{1}{3}; 4\\right)$.', answer: true },
+          { label: 'c)', text: '$\\overrightarrow{NM} \\cdot \\overrightarrow{NP} = -3$.', answer: true },
+          { label: 'd)', text: 'Với $Q(1; 8)$ thì tứ giác $MNPQ$ là hình bình hành.', answer: true }
+        ],
+        formulaTitle: 'Chương IV – Tọa độ vectơ, trọng tâm & tích vô hướng',
+        formula: '$\\overrightarrow{MN} = (x_N-x_M; y_N-y_M)$ ; $G\\left(\\frac{x_M+x_N+x_P}{3}; \\frac{y_M+y_N+y_P}{3}\\right)$ ; $\\vec{u}\\cdot\\vec{v} = xx\'+yy\'$',
+        solution: `
+          <p><strong>a) Sai:</strong> $\\overrightarrow{MN} = (-1 - (-3); 2 - 3) = (2; -1) \\ne (-2; 1)$.</p>
+          <p><strong>b) Đúng:</strong> $x_G = \\frac{-3 + (-1) + 3}{3} = -\\frac{1}{3}$, $y_G = \\frac{3 + 2 + 7}{3} = 4 \\Rightarrow G\\left(-\\frac{1}{3}; 4\\right)$.</p>
+          <p><strong>c) Đúng:</strong> $\\overrightarrow{NM} = (-2; 1)$, $\\overrightarrow{NP} = (4; 5) \\Rightarrow \\overrightarrow{NM}\\cdot\\overrightarrow{NP} = (-2)(4) + 1(5) = -3$.</p>
+          <p><strong>d) Đúng:</strong> Với $Q(1; 8)$, ta có $\\overrightarrow{MQ} = (4; 5) = \\overrightarrow{NP}$ (và $M, N, P$ không thẳng hàng) nên $MNPQ$ là hình bình hành.</p>
+        `
+      },
+      {
+        id: 16, code: 'II.4', part: 'part2', partLabel: 'Phần II • Câu 4 (tối đa 1,0 đ)',
+        question: 'Cho tam giác $MNP$ có $MN = 15$, $NP = 9$ và $\\widehat{N} = 120^\\circ$. Xét tính Đúng – Sai trong các khẳng định sau:',
+        statements: [
+          { label: 'a)', text: '$MP = 21$.', answer: true },
+          { label: 'b)', text: 'Số đo góc $\\widehat{M}$ (làm tròn đến hàng đơn vị) bằng $38^\\circ$.', answer: false },
+          { label: 'c)', text: 'Diện tích tam giác $MNP$ bằng $\\frac{135\\sqrt{3}}{4}$.', answer: true },
+          { label: 'd)', text: 'Bán kính đường tròn ngoại tiếp tam giác $MNP$ bằng $7\\sqrt{3}$.', answer: true }
+        ],
+        formulaTitle: 'Chương III – Định lí Côsin, Định lí Sin & Diện tích tam giác',
+        formula: '$MP^2 = MN^2+NP^2-2MN\\cdot NP\\cos N$ ; $S = \\frac{1}{2}MN\\cdot NP\\sin N$ ; $R = \\frac{MP}{2\\sin N}$',
+        solution: `
+          <p><strong>a) Đúng:</strong> $MP^2 = 15^2 + 9^2 - 2\\cdot 15\\cdot 9\\cdot\\cos 120^\\circ = 441 \\Rightarrow MP = 21$.</p>
+          <p><strong>b) Sai:</strong> $\\sin M = \\frac{9\\sin 120^\\circ}{21} = \\frac{3\\sqrt{3}}{14} \\Rightarrow \\widehat{M} \\approx 22^\\circ \\ne 38^\\circ$ ($38^\\circ$ là số đo góc $\\widehat{P}$).</p>
+          <p><strong>c) Đúng:</strong> $S = \\frac{1}{2}\\cdot 15\\cdot 9\\cdot\\frac{\\sqrt{3}}{2} = \\frac{135\\sqrt{3}}{4}$.</p>
+          <p><strong>d) Đúng:</strong> $R = \\frac{21}{2\\sin 120^\\circ} = \\frac{21}{\\sqrt{3}} = 7\\sqrt{3}$.</p>
+        `
+      },
+
+      // PHẦN III (6 câu)
+      {
+        id: 17, code: 'III.1', part: 'part3', partLabel: 'Phần III • Câu 1 (0,50 đ)',
+        question: 'Trên sơ đồ một hội trường được gắn hệ trục toạ độ $Oxy$ (đơn vị trên mỗi trục là m). Một chiếc camera bay (flycam) bay thẳng từ vị trí $U(-1; -3)$ đến vị trí $V(5; 5)$. Tính quãng đường flycam đã bay (đơn vị: m).',
+        acceptedAnswers: ['10'], displayAnswer: '10',
+        formulaTitle: 'Chương IV – Độ dài đoạn thẳng trong $Oxy$',
+        formula: '$UV = \\sqrt{(x_V - x_U)^2 + (y_V - y_U)^2}$',
+        solution: '<p>$UV = \\sqrt{(5 - (-1))^2 + (5 - (-3))^2} = \\sqrt{6^2 + 8^2} = \\sqrt{100} = 10\\text{ (m)}$. <strong>→ Đáp số: 10.</strong></p>'
+      },
+      {
+        id: 18, code: 'III.2', part: 'part3', partLabel: 'Phần III • Câu 2 (0,50 đ)',
+        question: `Từ bến xe $A$, hai tuyến đường thẳng $AB$ và $AC$ hợp với nhau một góc $60^\\circ$. Nhà hàng ở vị trí $B$ cách $A$ là $15\\text{ km}$, khách sạn ở vị trí $C$ cách $A$ là $24\\text{ km}$ (như hình vẽ). Hỏi khoảng cách giữa nhà hàng và khách sạn (theo đường chim bay) bằng bao nhiêu km?
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 260 130" class="w-64 h-32 bg-white border border-slate-200 rounded-xl p-1">
+              <!-- Hai tuyến đường AB (15 km) và AC (24 km) hợp góc 60 độ -->
+              <line x1="36" y1="104" x2="226" y2="104" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+              <line x1="36" y1="104" x2="226" y2="104" stroke="#ffffff" stroke-width="1" stroke-dasharray="5 4"/>
+              <line x1="36" y1="104" x2="88" y2="24" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+              <line x1="36" y1="104" x2="88" y2="24" stroke="#ffffff" stroke-width="1" stroke-dasharray="5 4"/>
+              <!-- Đường chim bay BC nét đứt -->
+              <line x1="88" y1="24" x2="226" y2="104" stroke="#4f46e5" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <!-- Cung góc 60 độ tại A -->
+              <path d="M 60,104 A 24,24 0 0,0 49,83" fill="none" stroke="#4f46e5" stroke-width="1.5"/>
+              <!-- Icon nhỏ Nhà hàng (B) & Khách sạn (C) -->
+              <polygon points="94,16 102,10 110,16" fill="#4f46e5"/>
+              <rect x="96" y="16" width="12" height="8" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1"/>
+              <polygon points="204,86 212,80 220,86" fill="#0f766e"/>
+              <rect x="206" y="86" width="12" height="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="1"/>
+              <!-- Điểm và nhãn -->
+              <circle cx="36" cy="104" r="2.6" fill="#0f172a"/>
+              <circle cx="88" cy="24" r="2.6" fill="#0f172a"/>
+              <circle cx="226" cy="104" r="2.6" fill="#0f172a"/>
+              <text x="23" y="116" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">A</text>
+              <text x="74" y="25" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">B</text>
+              <text x="225" y="119" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">C</text>
+              <text x="114" y="20" font-size="9.5" font-weight="bold" fill="#334155">Nhà hàng</text>
+              <text x="184" y="76" font-size="9.5" font-weight="bold" fill="#334155">Khách sạn</text>
+              <text x="18" y="64" font-size="10" font-weight="bold" fill="#334155">15 km</text>
+              <text x="116" y="120" font-size="10.5" font-weight="bold" fill="#334155">24 km</text>
+              <text x="58" y="92" font-size="10" font-weight="bold" fill="#4f46e5">60°</text>
+            </svg>
+          </div>`,
+        acceptedAnswers: ['21'], displayAnswer: '21',
+        formulaTitle: 'Chương III – Định lí Côsin',
+        formula: '$BC^2 = AB^2 + AC^2 - 2 \\cdot AB \\cdot AC \\cdot \\cos A$',
+        solution: '<p>$BC^2 = 15^2 + 24^2 - 2 \\cdot 15 \\cdot 24 \\cdot \\cos 60^\\circ = 225 + 576 - 360 = 441 \\Rightarrow BC = 21\\text{ (km)}$. <strong>→ Đáp số: 21.</strong></p>'
+      },
+      {
+        id: 19, code: 'III.3', part: 'part3', partLabel: 'Phần III • Câu 3 (0,50 đ)',
+        question: `Hai cây cổ thụ $C$ và $D$ mọc ở bờ bên kia một con sông. Để tính khoảng cách giữa hai cây mà không cần qua sông, từ hai vị trí $A$ và $B$ ở bờ bên này cách nhau $400\\text{ m}$, người ta đo được $\\widehat{CAB} = 85^\\circ$, $\\widehat{CBA} = 50^\\circ$, $\\widehat{DAB} = 30^\\circ$ và $\\widehat{DBA} = 75^\\circ$ (như hình vẽ). Tính khoảng cách giữa hai cây $C$ và $D$ (đơn vị: m, làm tròn đến hàng đơn vị).
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 240 190" class="w-60 h-48 bg-white border border-slate-200 rounded-xl p-1">
+              <!-- Bờ trên (cây C, D) và dòng sông ở giữa -->
+              <rect x="6" y="6" width="228" height="90" fill="#f1f5f9"/>
+              <rect x="6" y="96" width="228" height="88" fill="#e2e8f0"/>
+              <!-- Bờ dưới A(38,168), B(198,168) => 400m = 160px -->
+              <!-- C(53,20) theo 85-50; D(177,88) theo 30-75 -->
+              <!-- Tán cây cổ thụ C và D -->
+              <circle cx="53" cy="20" r="8" fill="#86efac" stroke="#15803d" stroke-width="1.3"/>
+              <circle cx="177" cy="88" r="8" fill="#86efac" stroke="#15803d" stroke-width="1.3"/>
+              <!-- Các đoạn nối A, B, C, D -->
+              <line x1="38" y1="168" x2="198" y2="168" stroke="#0f172a" stroke-width="2"/>
+              <line x1="38" y1="168" x2="53" y2="20" stroke="#334155" stroke-width="1.6"/>
+              <line x1="198" y1="168" x2="53" y2="20" stroke="#334155" stroke-width="1.6"/>
+              <line x1="38" y1="168" x2="177" y2="88" stroke="#334155" stroke-width="1.6"/>
+              <line x1="198" y1="168" x2="177" y2="88" stroke="#334155" stroke-width="1.6"/>
+              <!-- Điểm và nhãn -->
+              <circle cx="38" cy="168" r="2.8" fill="#0f172a"/>
+              <circle cx="198" cy="168" r="2.8" fill="#0f172a"/>
+              <circle cx="53" cy="20" r="2.6" fill="#4f46e5"/>
+              <circle cx="177" cy="88" r="2.6" fill="#4f46e5"/>
+              <text x="23" y="172" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">A</text>
+              <text x="204" y="172" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">B</text>
+              <text x="36" y="21" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">C</text>
+              <text x="189" y="88" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">D</text>
+              <text x="120" y="162" font-size="9.5" fill="#475569">Sông</text>
+              <text x="102" y="182" font-size="10.5" font-weight="bold" fill="#334155">400 m</text>
+            </svg>
+          </div>`,
+        acceptedAnswers: ['386'], displayAnswer: '386',
+        formulaTitle: 'Chương III – Định lí Sin & Định lí Côsin',
+        formula: '$\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C}$ ; $CD^2 = AC^2 + AD^2 - 2AC\\cdot AD\\cos\\widehat{CAD}$',
+        solution: `
+          <p>• Trong $\\triangle ABC$: $\\widehat{ACB} = 180^\\circ - 85^\\circ - 50^\\circ = 45^\\circ \\Rightarrow AC = \\frac{400\\sin 50^\\circ}{\\sin 45^\\circ} \\approx 433,34\\text{ (m)}$.</p>
+          <p>• Trong $\\triangle ABD$: $\\widehat{ADB} = 180^\\circ - 30^\\circ - 75^\\circ = 75^\\circ = \\widehat{DBA} \\Rightarrow \\triangle ABD$ cân tại $A \\Rightarrow AD = AB = 400\\text{ (m)}$.</p>
+          <p>• Trong $\\triangle ACD$: $\\widehat{CAD} = 85^\\circ - 30^\\circ = 55^\\circ$.</p>
+          <p>$$CD = \\sqrt{AC^2 + AD^2 - 2 \\cdot AC \\cdot AD \\cdot \\cos 55^\\circ} \\approx 385,93 \\approx 386\\text{ (m)}$$ <strong>→ Đáp số: 386.</strong></p>
+        `
+      },
+      {
+        id: 20, code: 'III.4', part: 'part3', partLabel: 'Phần III • Câu 4 (0,50 đ)',
+        question: `Một tấm biển quảng cáo hình chữ nhật $ABCD$ đồng chất có $AB = 120\\text{ cm}$, $AD = 80\\text{ cm}$, khối lượng $10\\text{ kg}$, tâm $O$. Người ta gắn thêm ba vật nặng $2\\text{ kg}, 3\\text{ kg}, 5\\text{ kg}$ lần lượt tại $A, B, C$ (như hình vẽ). Để treo tấm biển cân bằng, móc treo phải đặt tại điểm $G$ thoả mãn $10\\overrightarrow{GO} + 2\\overrightarrow{GA} + 3\\overrightarrow{GB} + 5\\overrightarrow{GC} = \\vec{0}$. Tính khoảng cách từ $G$ đến $A$ (đơn vị: cm, làm tròn đến hàng phần mười).
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 260 155" class="w-64 h-40 bg-white border border-slate-200 rounded-xl p-1">
+              <!-- Hình chữ nhật ABCD: D(52,24), C(202,24), B(202,124), A(52,124) -->
+              <rect x="52" y="24" width="150" height="100" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+              <!-- Ba vật nặng gắn tại A, B, C -->
+              <rect x="47" y="119" width="10" height="10" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>
+              <rect x="197" y="119" width="10" height="10" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>
+              <rect x="197" y="19" width="10" height="10" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>
+              <!-- Tâm O và chữ QUẢNG CÁO -->
+              <circle cx="127" cy="74" r="2.6" fill="#0f172a"/>
+              <text x="132" y="81" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">O</text>
+              <text x="95" y="57" font-size="10.5" font-weight="bold" fill="#475569">QUẢNG CÁO</text>
+              <!-- Kích thước 80 cm bên trái & 120 cm phía dưới -->
+              <line x1="34" y1="24" x2="34" y2="124" stroke="#64748b" stroke-width="1.1"/>
+              <text x="10" y="77" font-size="9.5" font-weight="bold" fill="#334155">80 cm</text>
+              <line x1="52" y1="142" x2="202" y2="142" stroke="#64748b" stroke-width="1.1"/>
+              <text x="108" y="139" font-size="9.5" font-weight="bold" fill="#334155">120 cm</text>
+              <!-- Tên đỉnh và khối lượng vật nặng -->
+              <text x="38" y="26" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">D</text>
+              <text x="196" y="15" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">C</text>
+              <text x="212" y="29" font-size="9.5" font-weight="bold" fill="#4f46e5">5 kg</text>
+              <text x="210" y="124" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">B</text>
+              <text x="196" y="140" font-size="9.5" font-weight="bold" fill="#4f46e5">3 kg</text>
+              <text x="37" y="122" font-size="11" font-style="italic" font-weight="bold" fill="#0f172a">A</text>
+              <text x="41" y="140" font-size="9.5" font-weight="bold" fill="#4f46e5">2 kg</text>
+            </svg>
+          </div>`,
+        acceptedAnswers: ['87,7', '87.7'], displayAnswer: '87,7',
+        formulaTitle: 'Chương IV – Phân tích vectơ / Tọa độ trong $Oxy$',
+        formula: 'Chọn hệ trục $Axy$ với $A(0; 0), B(120; 0), C(120; 80), O(60; 40)$ và dùng $AG = \\sqrt{x_G^2 + y_G^2}$.',
+        solution: `
+          <p>Gắn hệ trục toạ độ gốc $A(0; 0)$ sao cho $B(120; 0)$, $D(0; 80)$, $C(120; 80)$, tâm $O(60; 40)$.</p>
+          <p>Từ $10\\overrightarrow{GO} + 2\\overrightarrow{GA} + 3\\overrightarrow{GB} + 5\\overrightarrow{GC} = \\vec{0} \\Rightarrow 20\\overrightarrow{AG} = 10\\overrightarrow{AO} + 3\\overrightarrow{AB} + 5\\overrightarrow{AC}$:</p>
+          <p>$$\\begin{cases} x_G = \\frac{10(60) + 3(120) + 5(120)}{20} = 78 \\\\ y_G = \\frac{10(40) + 3(0) + 5(80)}{20} = 40 \\end{cases} \\Rightarrow G(78; 40)$$</p>
+          <p>Khoảng cách từ $G$ đến $A$: $AG = \\sqrt{78^2 + 40^2} = \\sqrt{7684} \\approx 87,7\\text{ (cm)}$. <strong>→ Đáp số: 87,7.</strong></p>
+        `
+      },
+      {
+        id: 21, code: 'III.5', part: 'part3', partLabel: 'Phần III • Câu 5 (0,50 đ)',
+        question: 'Trong một bãi đỗ xe được gắn hệ trục toạ độ $Oxy$ (đơn vị trên mỗi trục là mét), một camera giám sát đặt tại $C(1; 1)$. Hai lối ra vào của bãi xe ở các vị trí $A(7; 3)$ và $B(3; 8)$. Để quan sát được cả hai lối ra vào, góc quan sát của camera phải không nhỏ hơn góc $\\widehat{ACB}$. Tính số đo góc $\\widehat{ACB}$ (đơn vị: độ, làm tròn đến hàng đơn vị).',
+        acceptedAnswers: ['56'], displayAnswer: '56',
+        formulaTitle: 'Chương IV – Góc giữa hai vectơ theo tọa độ',
+        formula: '$\\cos(\\vec{u}, \\vec{v}) = \\frac{xx\' + yy\'}{\\sqrt{x^2+y^2}\\sqrt{x\'^2+y\'^2}}$',
+        solution: `
+          <p>• Ta có $\\overrightarrow{CA} = (6; 2)$ và $\\overrightarrow{CB} = (2; 7)$.</p>
+          <p>$$\\cos\\widehat{ACB} = \\frac{6\\cdot 2 + 2\\cdot 7}{\\sqrt{6^2+2^2}\\cdot\\sqrt{2^2+7^2}} = \\frac{26}{\\sqrt{40}\\cdot\\sqrt{53}} = \\frac{13}{\\sqrt{530}} \\approx 0,5647$$</p>
+          <p>Suy ra $\\widehat{ACB} \\approx 55,6^\\circ \\approx 56^\\circ$. <strong>→ Đáp số: 56.</strong></p>
+        `
+      },
+      {
+        id: 22, code: 'III.6', part: 'part3', partLabel: 'Phần III • Câu 6 (0,50 đ)',
+        question: 'Một cơ sở sản xuất đặc sản làm kẹo dừa và bánh tráng sữa. Mỗi tạ kẹo dừa cần $2$ giờ máy sên, $4$ giờ công, $1$ giờ sấy và lãi $9$ triệu đồng. Mỗi tạ bánh tráng sữa cần $1$ giờ máy sên, $3$ giờ công, $1$ giờ sấy và lãi $8$ triệu đồng. Mỗi ngày cơ sở có tối đa $14$ giờ máy sên, $30$ giờ công và $9$ giờ sấy. Hỏi tổng tiền lãi lớn nhất cơ sở có thể thu được trong một ngày là bao nhiêu triệu đồng?',
+        acceptedAnswers: ['75'], displayAnswer: '75',
+        formulaTitle: 'Chương II – Hệ BPT bậc nhất hai ẩn & Tìm GTLN',
+        formula: 'GTLN của $F(x; y) = ax + by$ trên miền đa giác luôn đạt tại một trong các đỉnh của đa giác đó.',
+        solution: `
+          <p>Gọi $x, y$ ($x \\ge 0, y \\ge 0$) là số tạ kẹo dừa và bánh tráng sữa. Hệ BPT: $\\begin{cases} 2x + y \\le 14 \\\\ 4x + 3y \\le 30 \\\\ x + y \\le 9 \\end{cases}$.</p>
+          <p>Hàm lợi nhuận (triệu đồng): $F(x; y) = 9x + 8y$.</p>
+          <p>Miền nghiệm là ngũ giác $OABCD$ có các đỉnh: $O(0;0), A(7;0), B(6;2), C(3;6), D(0;9)$.</p>
+          <p>Tính tại các đỉnh: $F(0;0)=0$; $F(7;0)=63$; $F(6;2)=70$; $F(3;6)=75$; $F(0;9)=72$.</p>
+          <p>Vậy tiền lãi lớn nhất là $75$ triệu đồng (khi làm $3$ tạ kẹo dừa và $6$ tạ bánh tráng sữa). <strong>→ Đáp số: 75.</strong></p>
+        `
+      }
+    ];
+
+    // ==================== QUẢN LÝ 2 ĐỀ LÊ THỊ HỒNG GẤM ====================
+    const EXAMS = {
+      5: { name: 'Đề số 05', questions: QUESTIONS_LTHG5 },
+      6: { name: 'Đề số 06', questions: QUESTIONS_LTHG6 }
+    };
+
+    let currentExamId = 5;
+    let QUESTIONS = EXAMS[5].questions;
+    let examStates = {
+      5: { currentIndex: 0, userAnswers: {}, showAnswerMap: {} },
+      6: { currentIndex: 0, userAnswers: {}, showAnswerMap: {} }
+    };
+
+    let currentIndex = 0;
+    let userAnswers = examStates[5].userAnswers;
+    let showAnswerMap = examStates[5].showAnswerMap;
+
+    function switchExam(examId) {
+      if (examId === currentExamId) return;
+      examStates[currentExamId].currentIndex = currentIndex;
+
+      currentExamId = examId;
+      QUESTIONS = EXAMS[examId].questions;
+      currentIndex = examStates[examId].currentIndex;
+      userAnswers = examStates[examId].userAnswers;
+      showAnswerMap = examStates[examId].showAnswerMap;
+
+      [5, 6].forEach(id => {
+        const btn = document.getElementById(`exam-tab-${id}`);
+        if (id === examId) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        }
+      });
+      document.getElementById('header-subtitle').textContent = `Toán 10 (KNTT) • Đề ôn cuối kì I – ${EXAMS[examId].name}`;
+      document.getElementById('modal-exam-title').textContent = `Bảng Chấm Điểm – ${EXAMS[examId].name} (Chuẩn Thông Tư)`;
+
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function formatVN(num) {
+      return num.toFixed(2).replace('.', ',');
+    }
+
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ==================== CHẤM ĐIỂM CHUẨN THÔNG TƯ (3 - 4 - 3) ====================
+    function getQuestionScore(q) {
+      const ans = userAnswers[q.id];
+      if (ans === undefined || ans === null) return 0;
+
+      if (q.part === 'part1') {
+        return ans === q.correctIndex ? 0.25 : 0;
+      }
+      if (q.part === 'part2') {
+        let right = 0;
+        q.statements.forEach((st, idx) => {
+          if (ans[idx] === st.answer) right++;
+        });
+        const scale = [0, 0.1, 0.25, 0.5, 1.0];
+        return scale[right];
+      }
+      if (q.part === 'part3') {
+        const cleaned = String(ans).trim().replace(/\s+/g, '');
+        return q.acceptedAnswers.includes(cleaned) ? 0.5 : 0;
+      }
+      return 0;
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = userAnswers[q.id];
+      if (ans === undefined || ans === null) return false;
+      if (q.part === 'part2') return ans.some(v => v !== null && v !== undefined);
+      if (q.part === 'part3') return String(ans).trim() !== '';
+      return true;
+    }
+
+    function updateScoresUI() {
+      let p1 = 0, p1Count = 0;
+      let p2 = 0;
+      let p3 = 0, p3Count = 0;
+
+      QUESTIONS.forEach(q => {
+        const s = getQuestionScore(q);
+        if (q.part === 'part1') { p1 += s; if (s > 0) p1Count++; }
+        else if (q.part === 'part2') { p2 += s; }
+        else if (q.part === 'part3') { p3 += s; if (s > 0) p3Count++; }
+      });
+
+      const total = p1 + p2 + p3;
+      document.getElementById('header-total-score').textContent = formatVN(total);
+      document.getElementById('modal-total-score').textContent = formatVN(total);
+
+      document.getElementById('stat-p1-count').textContent = `${p1Count}/12`;
+      document.getElementById('stat-p1-score').textContent = formatVN(p1);
+      document.getElementById('stat-p2-score').textContent = formatVN(p2);
+      document.getElementById('stat-p3-count').textContent = `${p3Count}/6`;
+      document.getElementById('stat-p3-score').textContent = formatVN(p3);
+
+      const rankEl = document.getElementById('modal-rank');
+      if (total >= 8) {
+        rankEl.textContent = 'Mức: Tốt';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+      } else if (total >= 6.5) {
+        rankEl.textContent = 'Mức: Khá';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700';
+      } else if (total >= 5) {
+        rankEl.textContent = 'Mức: Đạt';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700';
+      } else {
+        rankEl.textContent = 'Mức: Chưa đạt';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
+      }
+
+      renderNav();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('question-nav');
+      nav.innerHTML = QUESTIONS.map((q, idx) => {
+        const isCurrent = idx === currentIndex;
+        const answered = isQuestionAnswered(q);
+        const revealed = !!showAnswerMap[q.id];
+        const score = getQuestionScore(q);
+
+        let cls = 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100';
+        if (revealed && answered) {
+          cls = score > 0
+            ? 'bg-emerald-50 border-emerald-400 text-emerald-700 font-bold'
+            : 'bg-rose-50 border-rose-400 text-rose-700 font-bold';
+        } else if (answered) {
+          cls = 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold';
+        }
+
+        if (isCurrent) {
+          cls += ' ring-2 ring-indigo-600 ring-offset-1';
+        }
+
+        return `
+          <button onclick="goQuestion(${idx})" class="h-9 rounded-lg border text-xs transition ${cls}">
+            ${q.code}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const revealed = !!showAnswerMap[q.id];
+      const letters = ['A', 'B', 'C', 'D'];
+      let bodyHtml = '';
+
+      if (q.part === 'part1') {
+        const chosen = userAnswers[q.id];
+        bodyHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${q.options.map((opt, idx) => {
+              let cls = 'border-slate-200 hover:border-indigo-400 bg-white';
+              if (revealed) {
+                if (idx === q.correctIndex) cls = 'border-emerald-500 bg-emerald-50 font-semibold';
+                else if (chosen === idx) cls = 'border-rose-500 bg-rose-50';
+              } else if (chosen === idx) {
+                cls = 'border-indigo-600 bg-indigo-50/70 font-semibold';
+              }
+              return `
+                <button onclick="selectPart1(${q.id}, ${idx})"
+                  class="text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${cls}">
+                  <span class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">
+                    ${letters[idx]}
+                  </span>
+                  <span class="text-sm sm:text-base text-slate-800 pt-0.5">${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (q.part === 'part2') {
+        const chosenArr = userAnswers[q.id] || [null, null, null, null];
+        bodyHtml = `
+          <div class="space-y-2.5">
+            ${q.statements.map((st, idx) => {
+              const val = chosenArr[idx];
+              let rowCls = 'border-slate-200 bg-slate-50/60';
+              if (revealed) {
+                if (val === st.answer) rowCls = 'border-emerald-400 bg-emerald-50';
+                else if (val !== null) rowCls = 'border-rose-400 bg-rose-50';
+              }
+              return `
+                <div class="p-3.5 rounded-xl border ${rowCls} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-sm sm:text-base text-slate-800">
+                    <strong class="mr-1">${st.label}</strong> ${st.text}
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="selectPart2(${q.id}, ${idx}, true)"
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${val === true ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
+                      Đúng
+                    </button>
+                    <button onclick="selectPart2(${q.id}, ${idx}, false)"
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${val === false ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
+                      Sai
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (q.part === 'part3') {
+        const val = userAnswers[q.id] || '';
+        const isCorrect = revealed && q.acceptedAnswers.includes(val.trim().replace(/\s+/g, ''));
+        const inputCls = revealed
+          ? (isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-rose-400 bg-rose-50 text-rose-800')
+          : 'border-slate-300 focus:border-indigo-500';
+        bodyHtml = `
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-500">Nhập đáp số của em:</label>
+            <input type="text" value="${val.replace(/"/g, '&quot;')}" oninput="inputPart3(${q.id}, this.value)"
+              placeholder="Ví dụ: ${q.displayAnswer}"
+              class="w-full sm:w-72 px-4 py-2.5 rounded-xl border-2 text-base font-semibold outline-none transition ${inputCls}" />
+          </div>
+        `;
+      }
+
+      const answerHtml = revealed ? `
+        <div class="pt-4 border-t border-slate-200 space-y-3">
+          <div class="rounded-xl bg-blue-50 border-l-4 border-blue-500 p-3.5 text-sm">
+            <div class="text-xs font-bold text-blue-800 uppercase mb-1">📌 Công thức trọng tâm (${q.formulaTitle})</div>
+            <div class="text-slate-800">${q.formula}</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 space-y-1.5 leading-relaxed">
+            <div class="text-xs font-bold text-slate-500 uppercase mb-1">Đáp án & Lời giải chi tiết</div>
+            ${q.solution}
+          </div>
+        </div>
+      ` : '';
+
+      const card = document.getElementById('question-card');
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-block text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+            ${q.partLabel}
+          </span>
+          <span class="text-xs font-semibold text-slate-500">
+            Điểm câu này: <strong class="text-indigo-700">${formatVN(getQuestionScore(q))} đ</strong>
+          </span>
+        </div>
+
+        <div class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed">
+          ${q.question}
+        </div>
+
+        ${bodyHtml}
+
+        <div class="pt-2 flex flex-wrap items-center gap-3">
+          <button onclick="toggleAnswer(${q.id})"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold transition ${revealed ? 'bg-slate-200 text-slate-800 hover:bg-slate-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'}">
+            ${revealed ? 'Ẩn đáp án' : 'Hiện đáp án'}
+          </button>
+        </div>
+
+        ${answerHtml}
+      `;
+
+      document.getElementById('nav-counter').textContent = `Câu ${currentIndex + 1} / ${QUESTIONS.length}`;
+      document.getElementById('btn-prev').disabled = currentIndex === 0;
+      document.getElementById('btn-next').disabled = currentIndex === QUESTIONS.length - 1;
+
+      renderNav();
+      renderMath(card);
+    }
+
+    function goQuestion(idx) {
+      if (idx < 0 || idx >= QUESTIONS.length) return;
+      currentIndex = idx;
+      renderQuestion();
+    }
+
+    function selectPart1(id, optIdx) {
+      userAnswers[id] = optIdx;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function selectPart2(id, stmtIdx, val) {
+      if (!userAnswers[id]) userAnswers[id] = [null, null, null, null];
+      userAnswers[id][stmtIdx] = val;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function inputPart3(id, val) {
+      userAnswers[id] = val;
+      updateScoresUI();
+    }
+
+    function toggleAnswer(id) {
+      showAnswerMap[id] = !showAnswerMap[id];
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function toggleScoreModal(show) {
+      const modal = document.getElementById('score-modal');
+      if (show) {
+        updateScoresUI();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function resetAll() {
+      examStates[currentExamId] = { currentIndex: 0, userAnswers: {}, showAnswerMap: {} };
+      currentIndex = 0;
+      userAnswers = examStates[currentExamId].userAnswers;
+      showAnswerMap = examStates[currentExamId].showAnswerMap;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    window.onload = function () {
+      updateScoresUI();
+      renderQuestion();
+      setTimeout(() => renderMath(document.body), 250);
+    };
+  </script>
+</body>
+</html>
